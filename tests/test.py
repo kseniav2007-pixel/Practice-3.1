@@ -3,6 +3,9 @@ import math
 import subprocess
 import sys
 from pathlib import Path
+ROOT = Path(__file__).resolve().parent.parent
+EXAMPLES = ROOT / "examples"
+EXAMPLES.mkdir(exist_ok=True)
 
 TEST_VECTORS = {
     "test1": [0, 1, 4, 9, 16, 25, 36, 49, 64, 81],
@@ -53,7 +56,7 @@ def run_command(arguments):
     """
 
     subprocess.run(
-        [sys.executable, *arguments],
+        [sys.executable, *map(str, arguments)],
         check=True
     )
 def read_dump(filename):
@@ -122,20 +125,20 @@ def main():
 
         print(f"\n========== {name} ==========")
 
-        source_file = f"{name}.csv"
-        binary_file = f"{name}.bin"
+        source_file = EXAMPLES / f"{name}.csv"
+        binary_file = EXAMPLES / f"{name}.bin"
 
-        source_dump_file = f"{name}_source_dump.csv"
-        result_dump_file = f"{name}_result_dump.csv"
+        source_dump_file = EXAMPLES / f"{name}_source_dump.csv"
+        result_dump_file = EXAMPLES / f"{name}_result_dump.csv"
         create_program(source_file, vector)
 
         run_command([
-            "assembler.py",
-            source_file,
-            binary_file
+            str(ROOT / "src" / "assembler.py"),
+            str(source_file),
+            str(binary_file)
         ])
         run_command([
-            "interpreter.py",
+            str(ROOT / "src" / "interpreter.py"),
             binary_file,
             source_dump_file,
             "--range",
@@ -143,7 +146,7 @@ def main():
             str(SOURCE_ADDRESS + VECTOR_SIZE - 1)
         ])
         run_command([
-            "interpreter.py",
+            str(ROOT / "src" / "interpreter.py"),
             binary_file,
             result_dump_file,
             "--range",
