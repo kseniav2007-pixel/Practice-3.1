@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-python tests\test.py
+py tests\test.py
 exit /b %errorlevel%
